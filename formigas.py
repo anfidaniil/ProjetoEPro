@@ -16,6 +16,7 @@ class Formiga:
         self.not_visited = list(self.mapa.pontos.keys())
 
         i = self.choose_next_point()
+        assert(i != -1)
         self.visited.append(i)
         self.not_visited.remove(i)
 
@@ -25,6 +26,7 @@ class Formiga:
     def choose_next_point(self) -> int:
         if not self.not_visited:
             self.change_mode(Mode.VOLTA)
+            return -1
 
         #Requires the implementation of the actual probability function
         i = choice(self.not_visited)
@@ -32,6 +34,7 @@ class Formiga:
 
     def move(self):
         new_pos = self.choose_next_point()
+        if new_pos == -1: return
 
         self.update_dist(new_pos)
         self.visited.append(new_pos)
