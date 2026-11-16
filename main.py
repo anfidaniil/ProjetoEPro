@@ -3,7 +3,7 @@ from typing import List, Tuple
 from mapa import Mapa
 from ponto import Ponto
 
-NUM_FORMIGAS = 10
+NUM_FORMIGAS = 20
 TEMP = 10
 N = [(1, 1), (1, 2)]
 
