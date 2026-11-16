@@ -1,18 +1,25 @@
-# This is a sample Python script.
 from typing import List, Tuple
+
+from mapa import Mapa
+from ponto import Ponto
 
 NUM_FORMIGAS = 10
 TEMP = 10
 N = [(1, 1), (1, 2)]
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
 
+def generate_map(n: List[Tuple[int, int]]) -> Mapa:
+    res = []
 
-def sim(numFormigas: int, N: List[Tuple[int, int]], temp: int):
+    for x,y in n:
+        res.append(Ponto(x, y))
+
+    return Mapa(res)
+
+def sim(numFormigas: int, mapa: Mapa, temp: int):
     pass
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    sim(NUM_FORMIGAS, N, TEMP)
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+
+if __name__ == '__main__':
+    mapa = generate_map(N)
+    sim(NUM_FORMIGAS, mapa, TEMP)

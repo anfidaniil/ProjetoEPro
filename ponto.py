@@ -1,5 +1,5 @@
 class Ponto:
 
-    def __init__(self, coords):
-        self.x = coords[0]
-        self.y = coords[1]
+    def __init__(self, x: int, y: int):
+        self.x = x
+        self.y = y
