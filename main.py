@@ -39,6 +39,8 @@ def sim(formigas: List[Formiga], mapa: Mapa, temp: int):
     print(min_dist)
     print(shortest_route)
 
+    print((1, 2) == (2, 1))
+
 if __name__ == '__main__':
     mapa = generate_map(N)
     formigas = [Formiga(mapa) for _ in range(NUM_FORMIGAS)]
