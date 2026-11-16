@@ -1,11 +1,13 @@
+import math
 from typing import List, Tuple
 
+from formigas import Formiga
 from mapa import Mapa
 from ponto import Ponto
 
 NUM_FORMIGAS = 10
 TEMP = 10
-N = [(1, 1), (1, 2)]
+N = [(1, 1), (1, 2), (5,8), (9,3)]
 
 
 def generate_map(n: List[Tuple[int, int]]) -> Mapa:
@@ -16,10 +18,30 @@ def generate_map(n: List[Tuple[int, int]]) -> Mapa:
 
     return Mapa(res)
 
-def sim(numFormigas: int, mapa: Mapa, temp: int):
-    pass
+def sim(formigas: List[Formiga], mapa: Mapa, temp: int):
+    for t in range(4):
+        for f in formigas:
+            f.move()
 
+    min_dist = math.inf
+    shortest_route = []
+    for f in formigas:
+        v = f.visited
+        dist = f.distance_traveled
+        if min_dist > dist:
+            shortest_route = v
+            min_dist = dist
+
+        print(v)
+        print(dist)
+
+    print("-----------")
+    print(min_dist)
+    print(shortest_route)
 
 if __name__ == '__main__':
     mapa = generate_map(N)
-    sim(NUM_FORMIGAS, mapa, TEMP)
+    formigas = [Formiga(mapa) for _ in range(NUM_FORMIGAS)]
+
+    sim(formigas, mapa, TEMP)
+

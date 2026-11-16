@@ -5,13 +5,18 @@ from ponto import Ponto
 class Mapa:
 
     def __init__(self, pontos: List[Ponto]):
-        self.pontos = pontos
+        self.pontos = {}
+        self.last_id = 0
+        for p in pontos:
+            self.pontos[self.last_id] = p
+            self.last_id += 1
 
     def add_point(self, p: Ponto):
         if p in self.pontos:
             print(f"Point  {(p.x, p.y)} already exists")
             return
-        self.pontos.append(p)
+        self.pontos[self.last_id] = p
+        self.last_id += 1
 
 
 
