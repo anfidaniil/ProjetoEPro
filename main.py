@@ -24,6 +24,7 @@ def sim(formigas: List[Formiga], mapa: Mapa, temp: int):
     for t in range(4):
         for f in formigas:
             f.move()
+            f.feromona.evaporacao()
 
     min_dist = math.inf
     shortest_route = []

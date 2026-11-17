@@ -35,5 +35,5 @@ class Feromona:
     def evaporacao(self):
         #what is the "variável aleatória exponencial de valor médio"?
         vaevm = self.calc_valor_medio_de_evap()
-        for k, v in self.visited_routes:
+        for k in self.visited_routes.keys():
             self.visited_routes[k] = self.visited_routes[k] * vaevm
