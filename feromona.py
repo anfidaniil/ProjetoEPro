@@ -1,21 +1,39 @@
-from ponto import Ponto
+import math
+import random
 
+from mapa import Mapa
 
-QFer = 0
+QFer = 1
+Evap = 0.5
+
 
 class Feromona:
 
-    def __init__(self):
+    def __init__(self, mapa: Mapa):
         self.visited_routes = {}
+        for i in list(mapa.pontos.keys()):
+            for j in range(i, len(mapa.pontos)):
+                self.visited_routes[(i, j)] = QFer
 
-    def F(self, p1, p2):
-        key = (p1, p2)
+
+    def F(self, p_i1: int, p_i2: int):
+        key = str(sorted([p_i1,p_i2]))
         return self.visited_routes.get(key, QFer)
 
-    def add_route(self, p1: Ponto, p2: Ponto, feromone):
-        key = (p1, p2)
+    def add_route(self, p_i1: int, p_i2: int, feromone):
+        key = str(sorted([p_i1,p_i2]))
 
         self.visited_routes[key] = self.visited_routes.get(key, QFer) + feromone
 
-    def calc_feromona(self, route):
-        pass
+    def calc_valor_medio_de_evap(self):
+        value = random.random()
+        while value == 0 or value == 1:
+            value = random.random()
+
+        return 1 - math.exp(value)
+
+    def evaporacao(self):
+        #what is the "variável aleatória exponencial de valor médio"?
+        vaevm = self.calc_valor_medio_de_evap()
+        for k in self.visited_routes.keys():
+            self.visited_routes[k] = self.visited_routes[k] * vaevm
