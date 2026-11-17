@@ -1,7 +1,10 @@
 import math
+import random
 from random import choice
 from typing import List, Tuple
 
+import feromona
+from feromona import Feromona
 from mapa import Mapa
 from modes import Mode
 from ponto import Ponto
@@ -9,8 +12,9 @@ from ponto import Ponto
 
 class Formiga:
 
-    def __init__(self, mapa: Mapa):
+    def __init__(self, mapa: Mapa, feromona: Feromona):
         self.mapa = mapa
+        self.feromona = feromona
 
         self.visited = []
         self.not_visited = list(self.mapa.pontos.keys())
@@ -23,14 +27,39 @@ class Formiga:
         self.distance_traveled = 0
         self.mode = Mode.IDA
 
+    def define_probs(self):
+        probs = []
+        dists = []
+        i = self.visited[-1]
+        p1 = self.mapa.pontos[i]
+        for j in self.not_visited:
+            p2 = self.mapa.pontos[j]
+            dist = self.calc_dist(p1, p2)
+            assert(dist != 0)
+
+            probs.append(self.feromona.F(i, j)/dist)
+            dists.append(dist)
+
+        soma_probs = sum(probs)/sum(dists)
+        assert(soma_probs != 0)
+
+        probs = list(map(lambda x: x/soma_probs, probs))
+        return probs
+
     def choose_next_point(self) -> int:
         if not self.not_visited:
             self.change_mode(Mode.VOLTA)
             return -1
+        if not self.visited:
+            return choice(self.not_visited)
 
-        #Requires the implementation of the actual probability function
-        i = choice(self.not_visited)
-        return i
+
+        probs = self.define_probs()
+        p = random.random()
+        for i in range(len(probs)):
+            if p <= probs[i]: return self.not_visited[i]
+
+        return -1
 
     def move(self):
         new_pos = self.choose_next_point()

@@ -1,6 +1,8 @@
 import math
 from typing import List, Tuple
 
+import feromona
+from feromona import Feromona
 from formigas import Formiga
 from mapa import Mapa
 from ponto import Ponto
@@ -39,11 +41,10 @@ def sim(formigas: List[Formiga], mapa: Mapa, temp: int):
     print(min_dist)
     print(shortest_route)
 
-    print((1, 2) == (2, 1))
-
 if __name__ == '__main__':
     mapa = generate_map(N)
-    formigas = [Formiga(mapa) for _ in range(NUM_FORMIGAS)]
+    feromona = Feromona(mapa)
+    formigas = [Formiga(mapa, feromona) for _ in range(NUM_FORMIGAS)]
 
     sim(formigas, mapa, TEMP)
 

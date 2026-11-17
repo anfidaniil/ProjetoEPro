@@ -1,6 +1,7 @@
-from mapa import Mapa
-from ponto import Ponto
+import math
+import random
 
+from mapa import Mapa
 
 QFer = 1
 Evap = 0.5
@@ -24,6 +25,15 @@ class Feromona:
 
         self.visited_routes[key] = self.visited_routes.get(key, QFer) + feromone
 
+    def calc_valor_medio_de_evap(self):
+        value = random.random()
+        while value == 0 or value == 1:
+            value = random.random()
+
+        return 1 - math.exp(value)
+
     def evaporacao(self):
         #what is the "variável aleatória exponencial de valor médio"?
-        pass
+        vaevm = self.calc_valor_medio_de_evap()
+        for k, v in self.visited_routes:
+            self.visited_routes[k] = self.visited_routes[k] * vaevm
