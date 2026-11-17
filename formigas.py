@@ -69,6 +69,13 @@ class Formiga:
         self.visited.append(new_pos)
         self.not_visited.remove(new_pos)
 
+    def volta(self):
+        if not self.visited:
+            self.change_mode(Mode.IDA)
+        i = self.visited[-1]
+        self.visited.remove(i)
+        self.not_visited.append(i)
+
     def change_mode(self, mode: Mode):
         self.mode = mode
         self.on_mode_change()
