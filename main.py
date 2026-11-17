@@ -20,11 +20,11 @@ def generate_map(n: List[Tuple[int, int]]) -> Mapa:
 
     return Mapa(res)
 
-def sim(formigas: List[Formiga], mapa: Mapa, temp: int):
+def sim(formigas: List[Formiga], mapa: Mapa, feromona: Feromona, temp: int):
     for t in range(4):
         for f in formigas:
             f.move()
-            f.feromona.evaporacao()
+        feromona.evaporacao()
 
     min_dist = math.inf
     shortest_route = []
@@ -47,5 +47,5 @@ if __name__ == '__main__':
     feromona = Feromona(mapa)
     formigas = [Formiga(mapa, feromona) for _ in range(NUM_FORMIGAS)]
 
-    sim(formigas, mapa, TEMP)
+    sim(formigas, mapa, feromona, TEMP)
 
