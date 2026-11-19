@@ -6,3 +6,12 @@ from ponto import Ponto
 
 def forca_bruta(mapa):
     inicio = time.time()
+
+
+
+    def minimo(lista):
+        m = lista[0]
+        for j in lista:
+            if j<m:
+                m = j
+        return m
