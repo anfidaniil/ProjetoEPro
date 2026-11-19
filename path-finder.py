@@ -1,3 +1,4 @@
+import math
 from itertools import permutations
 import time
 from main import sim
@@ -22,7 +23,7 @@ def permutacoes(lista):
 def distancia(mapaN):
     t=0
     for i in range(len(mapaN)-1):
-        t=t+((mapaN[i]**2)+(mapaN[i+1]**2))**(0.5)
+        t=t+math.sqrt((mapaN[i+1][1]-mapaN[i][1])**2+(mapaN[i+1][2]-mapaN[i][2])**2)
     return t
 
 def minimo(lista):
