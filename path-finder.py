@@ -21,6 +21,7 @@ def permutacoes(lista):
     return res
 
 def distancia(mapaN):
+    print(1)
     t=0
     for i in range(len(mapaN)-1):
         t=t+math.sqrt((mapaN[i+1][1]-mapaN[i][1])**2+(mapaN[i+1][2]-mapaN[i][2])**2)
