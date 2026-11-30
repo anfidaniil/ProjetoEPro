@@ -2,9 +2,7 @@ import math
 import random
 from random import choice
 from typing import List, Tuple
-
-import feromona
-from feromona import Feromona
+from feromona import Feromona, QFer
 from mapa import Mapa
 from modes import Mode
 from ponto import Ponto
@@ -19,10 +17,10 @@ class Formiga:
         self.visited = []
         self.not_visited = list(self.mapa.pontos.keys())
 
-        i = self.choose_next_point()
-        assert(i != -1)
-        self.visited.append(i)
-        self.not_visited.remove(i)
+        ponto_inicial = self.choose_next_point()
+        assert(ponto_inicial != -1)
+        self.visited.append(ponto_inicial)
+        self.not_visited.remove(ponto_inicial)
 
         self.distance_traveled = 0
         self.mode = Mode.IDA
@@ -30,14 +28,14 @@ class Formiga:
     def define_probs(self):
         probs = []
         dists = []
-        i = self.visited[-1]
-        p1 = self.mapa.pontos[i]
-        for j in self.not_visited:
-            p2 = self.mapa.pontos[j]
+        ponto_atual = self.visited[-1]
+        p1 = self.mapa.pontos[ponto_atual]
+        for ponto_candidato in self.not_visited:
+            p2 = self.mapa.pontos[ponto_candidato]
             dist = self.calc_dist(p1, p2)
             assert(dist != 0)
 
-            probs.append(self.feromona.F(i, j)/dist)
+            probs.append(self.feromona.F(ponto_atual, ponto_candidato) / dist)
             dists.append(dist)
 
         soma_probs = sum(probs)/sum(dists)
@@ -52,7 +50,6 @@ class Formiga:
             return -1
         if not self.visited:
             return choice(self.not_visited)
-
 
         probs = self.define_probs()
         p = random.random()
@@ -72,19 +69,26 @@ class Formiga:
     def volta(self):
         if not self.visited:
             self.change_mode(Mode.IDA)
-        i = self.visited[-1]
-        self.visited.remove(i)
-        self.not_visited.append(i)
+            return
+        ponto = self.visited[-1]
+        self.feromona.add_route(ponto,self.visited[-2],QFer)
+        self.visited.remove(ponto)
+        self.not_visited.append(ponto)
 
     def change_mode(self, mode: Mode):
         self.mode = mode
         self.on_mode_change()
 
     def on_mode_change(self):
-        pass
+        (i,best_dist) = self.mapa.shortest_route
+        if self.distance_traveled < best_dist:
+            self.mapa.shortest_route = self.distance_traveled
+        if self.mode == Mode.VOLTA:
+            #need to mix up according to the requirements but not sure how to do that
+            self.distance_traveled = 0
 
-    def update_dist(self, i):
-        p2 = self.mapa.pontos[i]
+    def update_dist(self, destino):
+        p2 = self.mapa.pontos[destino]
         p1 = self.mapa.pontos[self.visited[-1]]
 
         self.distance_traveled += self.calc_dist(p1, p2)
