@@ -13,7 +13,7 @@ class Formiga:
     def __init__(self, mapa: Mapa, feromona: Feromona):
         self.mapa = mapa
         self.feromona = feromona
-
+        self.tot = 0
         self.visited = []
         self.not_visited = list(self.mapa.pontos.keys())
 
@@ -21,7 +21,6 @@ class Formiga:
         assert(ponto_inicial != -1)
         self.visited.append(ponto_inicial)
         self.not_visited.remove(ponto_inicial)
-
         self.distance_traveled = 0
         self.mode = Mode.IDA
 
@@ -61,17 +60,18 @@ class Formiga:
     def move(self):
         new_pos = self.choose_next_point()
         if new_pos == -1: return
-
-        self.update_dist(new_pos)
+        self.update_dist(self.visited[-1], new_pos)
         self.visited.append(new_pos)
         self.not_visited.remove(new_pos)
 
     def volta(self):
-        if not self.visited:
+        if len(self.visited) <= 1:
             self.change_mode(Mode.IDA)
             return
         ponto = self.visited[-1]
-        self.feromona.add_route(ponto,self.visited[-2],QFer)
+        ponto_anterior = self.visited[-2]
+        self.update_dist(ponto,ponto_anterior)
+        self.feromona.calc_feromona_depositada(self, ponto,ponto_anterior)
         self.visited.remove(ponto)
         self.not_visited.append(ponto)
 
@@ -80,17 +80,21 @@ class Formiga:
         self.on_mode_change()
 
     def on_mode_change(self):
-        (i,best_dist) = self.mapa.shortest_route
-        if self.distance_traveled < best_dist:
-            self.mapa.shortest_route = self.distance_traveled
+        (k,best_dist) = self.mapa.shortest_route
+        if len(self.visited) > 1 and self.distance_traveled < best_dist:
+            self.mapa.shortest_route = (list(self.visited), self.distance_traveled)
         if self.mode == Mode.VOLTA:
-            #need to mix up according to the requirements but not sure how to do that
-            self.distance_traveled = 0
+            self.tot = self.distance_traveled
+            if len(self.visited) >= 2:
+                i = random.randint(2,len(self.visited))
+                j = random.randint(i, len(self.visited))
+                ponto = self.visited.pop(i-1)
+                self.visited.insert(j-1, ponto)
+        self.distance_traveled = 0
 
-    def update_dist(self, destino):
+    def update_dist(self, origem, destino):
         p2 = self.mapa.pontos[destino]
-        p1 = self.mapa.pontos[self.visited[-1]]
-
+        p1 = self.mapa.pontos[origem]
         self.distance_traveled += self.calc_dist(p1, p2)
 
     def calc_dist(self, p1: Ponto, p2: Ponto):
