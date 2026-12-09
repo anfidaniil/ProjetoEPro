@@ -86,7 +86,7 @@ class Formiga:
         if self.mode == Mode.VOLTA:
             self.tot = self.distance_traveled
             if len(self.visited) >= 2:
-                i = random.randint(2,len(self.visited))
+                i = random.randint(1,len(self.visited))
                 j = random.randint(i, len(self.visited))
                 ponto = self.visited.pop(i-1)
                 self.visited.insert(j-1, ponto)
