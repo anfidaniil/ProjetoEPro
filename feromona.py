@@ -2,6 +2,7 @@ import math
 import random
 
 from mapa import Mapa
+from modes import Mode
 
 QFer = 1
 Evap = 0.5
@@ -11,18 +12,17 @@ class Feromona:
 
     def __init__(self, mapa: Mapa):
         self.visited_routes = {}
-        for i in list(mapa.pontos.keys()):
-            for j in range(i, len(mapa.pontos)):
-                self.visited_routes[(i, j)] = QFer
+        for primeiroponto in list(mapa.pontos.keys()):
+            for segundoponto in range(primeiroponto, len(mapa.pontos)):
+                self.visited_routes[(primeiroponto, segundoponto)] = QFer
 
 
     def F(self, p_i1: int, p_i2: int):
-        key = str(sorted([p_i1,p_i2]))
+        key = tuple(sorted([p_i1,p_i2]))
         return self.visited_routes.get(key, QFer)
 
     def add_route(self, p_i1: int, p_i2: int, feromone):
-        key = str(sorted([p_i1,p_i2]))
-
+        key = tuple(sorted([p_i1,p_i2]))
         self.visited_routes[key] = self.visited_routes.get(key, QFer) + feromone
 
     def calc_valor_medio_de_evap(self):
@@ -37,3 +37,10 @@ class Feromona:
         vaevm = self.calc_valor_medio_de_evap()
         for k in self.visited_routes.keys():
             self.visited_routes[k] = self.visited_routes[k] * vaevm
+
+    def calc_feromona_depositada(self, formiga, p1, p2):
+        if formiga.mode == Mode.VOLTA:
+            (i, minimo) = formiga.mapa.shortest_route
+            quantidade = (QFer * minimo)/formiga.tot
+            self.add_route(p1, p2, quantidade)
+

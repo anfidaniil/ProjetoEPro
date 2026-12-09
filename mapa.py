@@ -2,11 +2,14 @@ from typing import List
 
 from ponto import Ponto
 
+from math import inf
+
 class Mapa:
 
     def __init__(self, pontos: List[Ponto]):
         self.pontos = {}
         self.last_id = 0
+        self.shortest_route = (None, inf)
         for p in pontos:
             self.pontos[self.last_id] = p
             self.last_id += 1
