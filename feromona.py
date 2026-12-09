@@ -4,8 +4,8 @@ import random
 from mapa import Mapa
 from modes import Mode
 
-QFer = 1
-Evap = 0.5
+QFer = 100
+Evap = 0.10
 
 
 class Feromona:
@@ -30,13 +30,15 @@ class Feromona:
         while value == 0 or value == 1:
             value = random.random()
 
+        value *= Evap
+
         return 1 - math.exp(value)
 
     def evaporacao(self):
         #what is the "variável aleatória exponencial de valor médio"?
         vaevm = self.calc_valor_medio_de_evap()
         for k in self.visited_routes.keys():
-            self.visited_routes[k] = self.visited_routes[k] * vaevm
+            self.visited_routes[k] -= self.visited_routes[k] * vaevm
 
     def calc_feromona_depositada(self, formiga, p1, p2):
         if formiga.mode == Mode.VOLTA:

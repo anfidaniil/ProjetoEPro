@@ -37,10 +37,9 @@ class Formiga:
             probs.append(self.feromona.F(ponto_atual, ponto_candidato) / dist)
             dists.append(dist)
 
-        soma_probs = sum(probs)/sum(dists)
-        assert(soma_probs != 0)
-
-        probs = list(map(lambda x: x/soma_probs, probs))
+        soma_probs = sum(probs)
+        assert soma_probs != 0
+        probs = [x / soma_probs for x in probs]
         return probs
 
     def choose_next_point(self) -> int:
@@ -57,7 +56,14 @@ class Formiga:
 
         return -1
 
+
     def move(self):
+        if self.mode == Mode.IDA:
+            self.forward()
+        elif self.mode == Mode.VOLTA:
+            self.volta()
+
+    def forward(self):
         new_pos = self.choose_next_point()
         if new_pos == -1: return
         self.update_dist(self.visited[-1], new_pos)
@@ -83,9 +89,10 @@ class Formiga:
         (k,best_dist) = self.mapa.shortest_route
         if len(self.visited) > 1 and self.distance_traveled < best_dist:
             self.mapa.shortest_route = (list(self.visited), self.distance_traveled)
+
         if self.mode == Mode.VOLTA:
             self.tot = self.distance_traveled
-            if len(self.visited) >= 2:
+            if len(self.visited) > 2:
                 i = random.randint(1,len(self.visited))
                 j = random.randint(i, len(self.visited))
                 ponto = self.visited.pop(i-1)
@@ -98,6 +105,6 @@ class Formiga:
         self.distance_traveled += self.calc_dist(p1, p2)
 
     def calc_dist(self, p1: Ponto, p2: Ponto):
-        return math.sqrt(p1.x*p2.x + p1.y*p2.y)
+        return math.sqrt((p1.x-p2.x)**2 + (p1.y-p2.y)**2)
 
 

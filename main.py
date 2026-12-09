@@ -8,7 +8,7 @@ from mapa import Mapa
 from ponto import Ponto
 
 NUM_FORMIGAS = 10
-TEMP = 10
+TEMP = 1000
 N = [(1, 1), (1, 2), (5,8), (9,3)]
 
 
@@ -21,31 +21,19 @@ def generate_map(n: List[Tuple[int, int]]) -> Mapa:
     return Mapa(res)
 
 def sim(formigas: List[Formiga], mapa: Mapa, feromona: Feromona, temp: int):
-    for t in range(4):
+    for epoch in range(temp):
         for f in formigas:
             f.move()
         feromona.evaporacao()
 
-    min_dist = math.inf
-    shortest_route = []
-    for f in formigas:
-        v = f.visited
-        dist = f.distance_traveled
-        if min_dist > dist:
-            shortest_route = v
-            min_dist = dist
+    return mapa.shortest_route
 
-        print(v)
-        print(dist)
+#
+# if __name__ == '__main__':
+#     mapa = generate_map(N)
+#     feromona = Feromona(mapa)
+#     formigas = [Formiga(mapa, feromona) for _ in range(NUM_FORMIGAS)]
+#
+#     print(sim(formigas, mapa, feromona, TEMP))
 
-    print("-----------")
-    print(min_dist)
-    print(shortest_route)
-
-if __name__ == '__main__':
-    mapa = generate_map(N)
-    feromona = Feromona(mapa)
-    formigas = [Formiga(mapa, feromona) for _ in range(NUM_FORMIGAS)]
-
-    sim(formigas, mapa, feromona, TEMP)
 
