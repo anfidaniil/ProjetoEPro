@@ -26,6 +26,7 @@ class Mapa:
         self.pontos = {}
         self.last_id = 0
         self.shortest_route = (None, inf)
+
         for p in pontos:
             self.add_point(p)
 

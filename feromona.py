@@ -57,7 +57,7 @@ class Feromona:
 
         vaevm = self.calc_valor_medio_de_evap()
         for k in self.visited_routes.keys():
-            self.visited_routes[k] -= self.visited_routes[k] * vaevm
+            self.visited_routes[k] = self.visited_routes[k] * vaevm
 
     def calc_feromona_depositada(self, formiga, p1, p2):
         if formiga.mode == Mode.VOLTA:

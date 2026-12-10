@@ -19,7 +19,8 @@ class Formiga:
         Moves the formiga to the next position, based on the mode of the formiga.
     """
 
-    def __init__(self, mapa: Mapa, feromona: Feromona):
+    def __init__(self, id: int, mapa: Mapa, feromona: Feromona):
+        self.id = id
         self.mapa = mapa
         self.feromona = feromona
         self.tot = 0
@@ -32,6 +33,8 @@ class Formiga:
         self.not_visited.remove(ponto_inicial)
         self.distance_traveled = 0
         self.mode = Mode.IDA
+
+        self.distance_discovered = []
 
     def define_probs(self):
         probs = []
@@ -49,6 +52,9 @@ class Formiga:
         soma_probs = sum(probs)
         assert soma_probs != 0
         probs = [x / soma_probs for x in probs]
+
+        for i in range(len(probs)):
+            probs[i] = probs[i] + probs[i-1]
         return probs
 
     def choose_next_point(self) -> int:
@@ -101,8 +107,10 @@ class Formiga:
 
     def on_mode_change(self):
         (k,best_dist) = self.mapa.shortest_route
-        if len(self.visited) > 1 and self.distance_traveled < best_dist:
-            self.mapa.shortest_route = (list(self.visited), self.distance_traveled)
+        if len(self.visited) > 1:
+            self.distance_discovered.append(self.distance_traveled)
+            if self.distance_traveled < best_dist:
+                self.mapa.shortest_route = (list(self.visited), self.distance_traveled)
 
         if self.mode == Mode.VOLTA:
             self.tot = self.distance_traveled

@@ -23,11 +23,15 @@ def sim(formigas: List[Formiga], mapa: Mapa, feromona: Feromona, temp: int):
             f.move()
         feromona.evaporacao()
 
-    return mapa.shortest_route
+    distances_discovered = []
+    for f in formigas:
+        distances_discovered.append(f.distance_discovered)
+
+    return mapa.shortest_route, distances_discovered
 
 def iniciacao(mapa: Mapa, numero_formigas: int, qfer: float|int, evap: float|int) -> Tuple[List[Formiga], Feromona]:
     feromona = Feromona(mapa, qfer, evap)
-    formigas = [Formiga(mapa, feromona) for _ in range(numero_formigas)]
+    formigas = [Formiga(i, mapa, feromona) for i in range(numero_formigas)]
 
     return formigas, feromona
 
