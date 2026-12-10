@@ -1,14 +1,23 @@
-import math
 import random
 from random import choice
-from typing import List, Tuple
-from feromona import Feromona, QFer
+
+from common import distancia
+from feromona import Feromona
 from mapa import Mapa
 from modes import Mode
-from ponto import Ponto
 
 
 class Formiga:
+
+    """
+
+    Class that represents an Ant.
+
+    Methods
+    -------
+    move()
+        Moves the formiga to the next position, based on the mode of the formiga.
+    """
 
     def __init__(self, mapa: Mapa, feromona: Feromona):
         self.mapa = mapa
@@ -31,7 +40,7 @@ class Formiga:
         p1 = self.mapa.pontos[ponto_atual]
         for ponto_candidato in self.not_visited:
             p2 = self.mapa.pontos[ponto_candidato]
-            dist = self.calc_dist(p1, p2)
+            dist = distancia(p1, p2)
             assert(dist != 0)
 
             probs.append(self.feromona.F(ponto_atual, ponto_candidato) / dist)
@@ -58,6 +67,11 @@ class Formiga:
 
 
     def move(self):
+        """
+        Moves the formiga to the next position, based on the mode of the formiga.
+        If mode is IDA, uses the function forward, else uses the function volta
+        :return: None
+        """
         if self.mode == Mode.IDA:
             self.forward()
         elif self.mode == Mode.VOLTA:
@@ -102,9 +116,6 @@ class Formiga:
     def update_dist(self, origem, destino):
         p2 = self.mapa.pontos[destino]
         p1 = self.mapa.pontos[origem]
-        self.distance_traveled += self.calc_dist(p1, p2)
-
-    def calc_dist(self, p1: Ponto, p2: Ponto):
-        return math.sqrt((p1.x-p2.x)**2 + (p1.y-p2.y)**2)
+        self.distance_traveled += distancia(p1, p2)
 
 

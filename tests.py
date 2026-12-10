@@ -1,6 +1,4 @@
-from feromona import Feromona
-from formigas import Formiga
-from main import sim
+from main import sim, iniciacao
 from mapa import Mapa
 from ponto import Ponto
 from random import random
@@ -16,46 +14,51 @@ def gerar_mapa(n):
         pontos = pontos + [p]
     return Mapa(pontos)
 
+def comparar_resultados(mapa: Mapa):
+    sSim = datetime.now()
+    formigas, feromona = iniciacao(
+        mapa = mapa,
+        numero_formigas=10,
+        qfer=100,
+        evap = 0.10
+    )
+    simRes = sim(
+        formigas=formigas,
+        mapa = mapa,
+        feromona = feromona,
+        temp = 100 * 9
+    )
+    eSim = datetime.now()
+    timeSim = eSim - sSim
+
+    sFB = datetime.now()
+
+    trueShortest = forca_bruta(mapa = mapa)
+    eFB = datetime.now()
+
+    fbTime = eFB - sFB
+
+    return trueShortest, fbTime, simRes, timeSim
+
+def print_comparison_result(mapa:Mapa):
+
+
+    res = comparar_resultados(mapa)
+
+    print("Resultado correto: ")
+    print(res[0])
+    print(res[1])
+
+    print("Resultado da simulação: ")
+    print(res[2])
+    print(res[3])
+
+
+
+
 mapa3 = gerar_mapa(3)
 mapa5 = gerar_mapa(5)
 mapa7 = gerar_mapa(7)
 mapa10 = gerar_mapa(10)
 
-
-s = datetime.now()
-feromona = Feromona(mapa5)
-formigas = [Formiga(mapa5, feromona) for _ in range(100)]
-print(sim(formigas, mapa5, feromona, 1000*9))
-e=datetime.now()
-
-print(e-s)
-
-s = datetime.now()
-
-print(forca_bruta(mapa5))
-e=datetime.now()
-
-print(e-s)
-
-# s = datetime.now()
-# print(forca_bruta(mapa7))
-# e=datetime.now()
-#
-# print(e-s)
-#
-# s = datetime.now()
-# print(forca_bruta(mapa10))
-# e=datetime.now()
-#
-# print(e-s)
-
-
-
-
-
-
-
-
-
-
-
+print_comparison_result(mapa3)

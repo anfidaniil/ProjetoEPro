@@ -1,14 +1,10 @@
-import math
+from math import inf
 from itertools import permutations
-import time
 from typing import List
 
-from main import sim
+from common import distancia
 from mapa import Mapa
-from ponto import Ponto
 
-def distancia(p1:Ponto, p2:Ponto):
-    return round(math.sqrt((p1.x-p2.x)**2+(p1.y-p2.y)**2),10)
 
 def calc_route_dist(mapa:Mapa, route: List[int]) -> float:
     prevId=route[0]
@@ -19,12 +15,22 @@ def calc_route_dist(mapa:Mapa, route: List[int]) -> float:
     return dist
 
 def forca_bruta(mapa:Mapa):
+    """
+    Finds the optimal route through brute force.
+
+    Returns a tuple of the route in mapa.pontos keys for the points and the distance of the route
+
+
+    :param mapa: Mapa
+    :return: Tuple[List[int], float]
+    """
+
     pontos=mapa.pontos.keys()
     perms=permutations(pontos)
-    mdist = (math.inf, [])
+    mdist = ([], inf)
     for p in perms:
         dist=calc_route_dist(mapa,p)
-        if dist<mdist[0]:
-            mdist=(dist,  p)
+        if dist<mdist[1]:
+            mdist=(p, dist)
 
     return mdist
