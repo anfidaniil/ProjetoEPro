@@ -28,6 +28,7 @@ class Formiga:
         self.not_visited = list(self.mapa.pontos.keys())
 
         ponto_inicial = self.choose_next_point()
+        self.ponto_inicial = ponto_inicial
         assert(ponto_inicial != -1)
         self.visited.append(ponto_inicial)
         self.not_visited.remove(ponto_inicial)
@@ -53,8 +54,9 @@ class Formiga:
         assert soma_probs != 0
         probs = [x / soma_probs for x in probs]
 
-        for i in range(len(probs)):
+        for i in range(1, len(probs)):
             probs[i] = probs[i] + probs[i-1]
+
         return probs
 
     def choose_next_point(self) -> int:
@@ -107,13 +109,13 @@ class Formiga:
 
     def on_mode_change(self):
         (k,best_dist) = self.mapa.shortest_route
-        if len(self.visited) > 1:
+
+        if self.mode == Mode.VOLTA:
+            self.tot = self.distance_traveled
             self.distance_discovered.append(self.distance_traveled)
             if self.distance_traveled < best_dist:
                 self.mapa.shortest_route = (list(self.visited), self.distance_traveled)
 
-        if self.mode == Mode.VOLTA:
-            self.tot = self.distance_traveled
             if len(self.visited) > 2:
                 i = random.randint(1,len(self.visited))
                 j = random.randint(i, len(self.visited))
