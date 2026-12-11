@@ -18,7 +18,12 @@ def create_map_from_points(n: List[Tuple[int, int]]) -> Mapa:
     return Mapa(res)
 
 def sim(formigas: List[Formiga], mapa: Mapa, feromona: Feromona, temp: int):
-    for epoch in range(temp):
+    for i in range(len(formigas)):
+        for _ in range(i):
+            formigas[i].move()
+        feromona.evaporacao()
+
+    for epoch in range(temp-len(formigas)):
         for f in formigas:
             f.move()
         feromona.evaporacao()
