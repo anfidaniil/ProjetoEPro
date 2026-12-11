@@ -25,7 +25,7 @@ def test_time_dependance(mapa:Mapa, maxTemp: int, step: int) -> List[float|int]:
 
     formigas, feromona = iniciacao(
         mapa=mapa,
-        numero_formigas=20,
+        numero_formigas=len(mapa.pontos.keys()),
         qfer=100,
         evap=1
     )
@@ -58,7 +58,7 @@ def comparar_resultados(mapa: Mapa):
     sSim = datetime.now()
     formigas, feromona = iniciacao(
         mapa = mapa,
-        numero_formigas=10,
+        numero_formigas=len(mapa.pontos.keys()),
         qfer= 100,
         evap = 1
     )
@@ -66,7 +66,7 @@ def comparar_resultados(mapa: Mapa):
         formigas=formigas,
         mapa = mapa,
         feromona = feromona,
-        temp = 100
+        temp = 1000
     )
 
     eSim = datetime.now()
@@ -74,30 +74,30 @@ def comparar_resultados(mapa: Mapa):
 
     return trueShortest, fbTime, simRes, timeSim
 
-def gen_comparisons(mapa: Mapa):
+def gen_TimeDependanceGraph(mapa: Mapa, maxTemp:int = 5000, step: int = 25, numColonies: int = 25):
     s = datetime.now()
     optimalDist = forca_bruta(mapa)[1]
     tdrData, timeSeries = timeDependanceTest(
         mapa = mapa,
         optimalDist=optimalDist,
-        maxTemp = 5000,
-        step = 25
+        maxTemp = maxTemp,
+        step = step
     )
-
-    for epoch in range(2):
+    epochs = numColonies - 1
+    for epoch in range(epochs):
         mapa.shortest_route = (None, inf)
         tdrDataNew, _ = timeDependanceTest(
             mapa=mapa,
             optimalDist=optimalDist,
-            maxTemp=5000,
-            step=25
+            maxTemp=maxTemp,
+            step=step
         )
 
         for i in range(len(tdrDataNew)):
             tdrData[i] += tdrDataNew[i]
 
     for i in range(len(tdrData)):
-        tdrData[i] /= 3
+        tdrData[i] /= epochs + 1
 
     pyplot.title("(SimPath - OptimalPath) in function of Time")
     pyplot.plot(timeSeries, tdrData, "ro")
@@ -116,7 +116,6 @@ def timeDependanceTest(mapa: Mapa, optimalDist: float|int, maxTemp: int, step:in
 
     return tdrData, timeSeries
 
-
 def print_comparison_result(mapa:Mapa):
     res = comparar_resultados(mapa)
 
@@ -133,5 +132,22 @@ mapa5 = gerar_mapa(5)
 mapa7 = gerar_mapa(7)
 mapa10 = gerar_mapa(10)
 
-# print_comparison_result(mapa10)
-gen_comparisons(mapa10)
+print_comparison_result(mapa10)
+mapa10.shortest_route = (None, inf)
+"""
+gen_TimeDependanceGraph()
+takes 8 minutes to run for mapa10, numColonies = 10, maxTemp = 5000, step = 25
+
+Averages out the result among numColonies different colonies
+
+For the colony of 2*numPoints ants:
+
+For mapa3: finds by epoch 55 +- 55
+For mapa5: finds by epoch 550 +- 100
+For mapa7: finds by epoch 2000 +- 500
+For mapa10: finds by epoch 10000 +- 5000
+"""
+gen_TimeDependanceGraph(mapa = mapa10,
+                        maxTemp = 15000,
+                        step = 50,
+                        numColonies=10)
