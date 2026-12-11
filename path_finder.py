@@ -14,6 +14,13 @@ def calc_route_dist(mapa:Mapa, route: List[int]) -> float:
         prevId=i
     return dist
 
+def getKey(route: List[int]):
+    res, resRev = "", ""
+    for i in route:
+        res += str(i)
+        resRev = str(i) + resRev
+    return res, resRev
+
 def forca_bruta(mapa:Mapa):
     """
     Finds the optimal route through brute force.
@@ -24,12 +31,18 @@ def forca_bruta(mapa:Mapa):
     :param mapa: Mapa
     :return: Tuple[List[int], float]
     """
+    table = {}
 
     pontos=mapa.pontos.keys()
     perms=permutations(pontos)
     mdist = ([], inf)
     for p in perms:
-        dist=calc_route_dist(mapa,p)
+        if table.get(p, -1) != -1:
+            dist = table.get(p)
+        else:
+            dist=calc_route_dist(mapa,p)
+            table[p] = dist
+            table[p[::-1]] = dist
         if dist<mdist[1]:
             mdist=(p, dist)
 
