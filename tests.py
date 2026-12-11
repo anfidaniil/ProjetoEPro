@@ -66,7 +66,7 @@ def comparar_resultados(mapa: Mapa):
         formigas=formigas,
         mapa = mapa,
         feromona = feromona,
-        temp = 1000
+        temp = 10000
     )
 
     eSim = datetime.now()
@@ -185,6 +185,47 @@ mapa5 = gerar_mapa(5)
 mapa7 = gerar_mapa(7)
 mapa10 = gerar_mapa(10)
 
+"""
+print_comparison_result()
+A couple of simulations done:
+
+mapa10, qFer = 100, numFormigas = 20, temp = 1000:
+Resultado correto: 
+((3, 9, 0, 6, 7, 1, 5, 2, 8, 4), 25.585914093699998)
+0:00:10.839413
+Resultado da simulação: 
+([4, 8, 2, 5, 1, 7, 6, 0, 9, 3], 25.5859140937)
+0:00:00.038095
+
+Resultado correto: 
+((1, 2, 4, 7, 3, 8, 0, 9, 5, 6), 20.152977614900003)
+0:00:10.999650
+Resultado da simulação: 
+([8, 1, 2, 4, 7, 3, 0, 9, 5, 6], 23.288671698500004)
+0:00:00.036278
+In this simulation, the temp was insufficient to find the correct result, but even then, 
+the calculation of this path only took 0.04s while the brute force solution took 11s
+
+temp = 10000:
+
+Resultado correto: 
+((6, 5, 2, 1, 9, 4, 8, 3, 0, 7), 25.332097683799997)
+0:00:10.671940
+Resultado da simulação: 
+([7, 0, 3, 8, 4, 9, 1, 2, 5, 6], 25.3320976838)
+0:00:00.363598
+
+Resultado correto: 
+((0, 9, 2, 3, 8, 5, 4, 7, 1, 6), 25.1613686727)
+0:00:10.862573
+Resultado da simulação: 
+([0, 9, 2, 3, 8, 5, 4, 7, 1, 6], 25.1613686727)
+0:00:00.366047
+
+
+The common occurence in those simmulations is their time efficiency. 
+The simulation takes orders of magnitude less time to arrive at the optimal solution.
+"""
 print_comparison_result(mapa10)
 mapa10.shortest_route = (None, inf)
 """
@@ -221,3 +262,5 @@ no ant is set on the optimal starting point.
 #                               maxTemp=15000,
 #                               step = 50,
 #                               epochs=25)
+
+
