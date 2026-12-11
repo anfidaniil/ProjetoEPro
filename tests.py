@@ -205,8 +205,19 @@ For mapa10: finds by epoch 10000 +- 5000
 #                         step = 50,
 #                         numColonies=10)
 
-gen_PopulationDependanceGraph(mapa = mapa10,
-                              colonies=[1, 5, 10, 15, 20, 25],
-                              maxTemp=15000,
-                              step = 50,
-                              epochs=25)
+"""
+gen_PopulationDependanceGraph()
+
+Quite a fast function, for the map10 takes around 2 minutes to run
+
+As expected, the average time drops with the increase in colony size, since two variables can be looked as one.
+it is approximately the same as for one ant to run during time = Temp*NumAnts
+
+The number of ants should in theory be at least the same as the number of points of the map, to eliminate situations when 
+no ant is set on the optimal starting point.
+"""
+# gen_PopulationDependanceGraph(mapa = mapa10,
+#                               colonies=[1, 5, 10, 15, 20, 25],
+#                               maxTemp=15000,
+#                               step = 50,
+#                               epochs=25)
