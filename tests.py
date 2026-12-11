@@ -116,6 +116,59 @@ def timeDependanceTest(mapa: Mapa, optimalDist: float|int, maxTemp: int, step:in
 
     return tdrData, timeSeries
 
+def getMinTempToOptimal(mapa: Mapa, optimalDist: float|int, maxTemp: int, step:int, colonySize: int):
+    formigas, feromona = iniciacao(
+        mapa=mapa,
+        numero_formigas=colonySize,
+        qfer=100,
+        evap=1
+    )
+
+    t = step
+    while t <= maxTemp:
+        path, res = sim(
+            formigas=formigas,
+            mapa=mapa,
+            feromona=feromona,
+            temp=step
+        )
+
+        if (res - optimalDist) == 0:
+            return t
+        t += step
+
+    return t
+
+def populationDependanceTest(mapa: Mapa, optimalDist: float|int, maxTemp: int, step:int, colonies: List[int], epochs: int = 10):
+    res = []
+
+    for cs in colonies:
+        t = 0
+        for epoch in range(epochs):
+            mapa.shortest_route = (None, inf)
+            t += getMinTempToOptimal(mapa = mapa,
+                                     optimalDist=optimalDist,
+                                     maxTemp = maxTemp,
+                                     step = step,
+                                     colonySize=cs)
+        t /= epochs
+        res.append(t)
+
+    return res, colonies
+
+def gen_PopulationDependanceGraph(mapa:Mapa, colonies: List[int], maxTemp:int = 5000, step:int = 25, epochs: int = 10):
+    s = datetime.now()
+    optimalDist = forca_bruta(mapa)[1]
+    temps, colonies = populationDependanceTest(mapa = mapa, optimalDist=optimalDist, maxTemp = maxTemp, step = step, colonies=colonies, epochs=epochs)
+
+    pyplot.title("Time Taken / Population Size")
+    pyplot.plot(colonies, temps, "ro")
+    pyplot.show()
+    e = datetime.now()
+
+    print(e-s)
+
+
 def print_comparison_result(mapa:Mapa):
     res = comparar_resultados(mapa)
 
@@ -147,7 +200,13 @@ For mapa5: finds by epoch 550 +- 100
 For mapa7: finds by epoch 2000 +- 500
 For mapa10: finds by epoch 10000 +- 5000
 """
-gen_TimeDependanceGraph(mapa = mapa10,
-                        maxTemp = 15000,
-                        step = 50,
-                        numColonies=10)
+# gen_TimeDependanceGraph(mapa = mapa10,
+#                         maxTemp = 15000,
+#                         step = 50,
+#                         numColonies=10)
+
+gen_PopulationDependanceGraph(mapa = mapa10,
+                              colonies=[1, 5, 10, 15, 20, 25],
+                              maxTemp=15000,
+                              step = 50,
+                              epochs=25)
