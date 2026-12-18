@@ -1,4 +1,4 @@
-from math import inf
+from math import inf, isclose
 from typing import List, Tuple
 
 from feromona import Feromona
@@ -27,7 +27,7 @@ def test_time_dependance(mapa:Mapa, maxTemp: int, step: int) -> List[float|int]:
         mapa=mapa,
         numero_formigas=len(mapa.pontos.keys()),
         qfer=100,
-        evap=1
+        perc=0.5
     )
 
     t = step
@@ -39,7 +39,9 @@ def test_time_dependance(mapa:Mapa, maxTemp: int, step: int) -> List[float|int]:
                     formigas=formigas,
                     mapa=mapa,
                     feromona=feromona,
-                    temp=step
+                    temp=step,
+                    mov = 10,
+                    evap = 20
                 )
             )
         )
@@ -59,14 +61,18 @@ def comparar_resultados(mapa: Mapa):
     formigas, feromona = iniciacao(
         mapa = mapa,
         numero_formigas=len(mapa.pontos.keys()),
-        qfer= 100,
-        evap = 1
+        qfer= 1,
+        perc = 0.5,
+        alpha= 1,
+        beta = 1
     )
     simRes = sim(
         formigas=formigas,
         mapa = mapa,
         feromona = feromona,
-        temp = 10000
+        temp = 10000,
+        mov = 10,
+        evap = 20
     )
 
     eSim = datetime.now()
@@ -133,7 +139,7 @@ def getMinTempToOptimal(mapa: Mapa, optimalDist: float|int, maxTemp: int, step:i
             temp=step
         )
 
-        if (res - optimalDist) == 0:
+        if isclose(res, optimalDist):
             return t
         t += step
 
@@ -184,6 +190,7 @@ mapa3 = gerar_mapa(3)
 mapa5 = gerar_mapa(5)
 mapa7 = gerar_mapa(7)
 mapa10 = gerar_mapa(10)
+mapa13 = gerar_mapa(13)
 
 """
 print_comparison_result()
@@ -241,10 +248,10 @@ For mapa5: finds by epoch 550 +- 100
 For mapa7: finds by epoch 2000 +- 500
 For mapa10: finds by epoch 10000 +- 5000
 """
-# gen_TimeDependanceGraph(mapa = mapa10,
-#                         maxTemp = 15000,
-#                         step = 50,
-#                         numColonies=10)
+gen_TimeDependanceGraph(mapa = mapa10,
+                        maxTemp = 15000,
+                        step = 50,
+                        numColonies=10)
 
 """
 gen_PopulationDependanceGraph()
@@ -262,5 +269,5 @@ no ant is set on the optimal starting point.
 #                               maxTemp=15000,
 #                               step = 50,
 #                               epochs=25)
-
+#
 
