@@ -40,24 +40,9 @@ class Feromona:
         key = tuple(sorted([p_i1,p_i2]))
         self.visited_routes[key] = self.visited_routes.get(key, self.QFer) + feromone
 
-    def calc_valor_medio_de_evap(self) -> float:
-        #Returns the percentage of pheromone to be left after evaporacao()
-
-        value = random.random()
-        while value == 0 or value == 1:
-            value = random.random()
-
-        value *= self.evap
-
-        return 1 - math.exp(value)
-
     def evaporacao(self):
-        #Evaporates pheromones from every route.
-        #The amount of pheromones evaporated is given by the function calc_valor_medio_de_evap()
-
-        vaevm = self.calc_valor_medio_de_evap()
         for k in self.visited_routes.keys():
-            self.visited_routes[k] = self.visited_routes[k] * vaevm
+            self.visited_routes[k] *= 1 - random.uniform(0, self.evap)
 
     def calc_feromona_depositada(self, formiga, p1, p2):
         if formiga.mode == Mode.VOLTA:

@@ -19,8 +19,11 @@ class Formiga:
         Moves the formiga to the next position, based on the mode of the formiga.
     """
 
-    def __init__(self, id: int, mapa: Mapa, feromona: Feromona):
+    def __init__(self, id: int, mapa: Mapa, feromona: Feromona, alpha:float|int = 1, beta:float|int= 1):
         self.id = id
+        self.alpha = alpha
+        self.beta = beta
+
         self.mapa = mapa
         self.feromona = feromona
         self.tot = 0
@@ -47,7 +50,7 @@ class Formiga:
             dist = distancia(p1, p2)
             assert(dist != 0)
 
-            probs.append(self.feromona.F(ponto_atual, ponto_candidato) / dist)
+            probs.append(self.feromona.F(ponto_atual, ponto_candidato)**self.alpha / dist**self.beta)
             dists.append(dist)
 
         soma_probs = sum(probs)
@@ -71,7 +74,7 @@ class Formiga:
         for i in range(len(probs)):
             if p <= probs[i]: return self.not_visited[i]
 
-        return -1
+        return self.not_visited[-1]
 
 
     def move(self):
@@ -96,12 +99,12 @@ class Formiga:
         if len(self.visited) <= 1:
             self.change_mode(Mode.IDA)
             return
-        ponto = self.visited[-1]
-        ponto_anterior = self.visited[-2]
-        self.update_dist(ponto,ponto_anterior)
-        self.feromona.calc_feromona_depositada(self, ponto,ponto_anterior)
-        self.visited.remove(ponto)
-        self.not_visited.append(ponto)
+        ponto = self.visited.pop()
+        ponto_anterior = self.visited[-1]
+        self.update_dist(ponto, ponto_anterior)
+        self.feromona.calc_feromona_depositada(self, ponto, ponto_anterior)
+        if ponto not in self.visited:
+            self.not_visited.append(ponto)
 
     def change_mode(self, mode: Mode):
         self.mode = mode
@@ -111,16 +114,18 @@ class Formiga:
         (k,best_dist) = self.mapa.shortest_route
 
         if self.mode == Mode.VOLTA:
+            self.update_dist(self.visited[-1], self.visited[0])
             self.tot = self.distance_traveled
             self.distance_discovered.append(self.distance_traveled)
             if self.distance_traveled < best_dist:
                 self.mapa.shortest_route = (list(self.visited), self.distance_traveled)
-
             if len(self.visited) > 2:
-                i = random.randint(1,len(self.visited))
+                i = random.randint(2, len(self.visited))
                 j = random.randint(i, len(self.visited))
-                ponto = self.visited.pop(i-1)
-                self.visited.insert(j-1, ponto)
+                ponto = self.visited.pop(i - 1)
+                self.visited.insert(j - 1, ponto)
+
+            self.visited.append(self.visited[0])
         self.distance_traveled = 0
 
     def update_dist(self, origem, destino):

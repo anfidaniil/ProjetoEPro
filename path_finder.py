@@ -31,19 +31,13 @@ def forca_bruta(mapa:Mapa):
     :param mapa: Mapa
     :return: Tuple[List[int], float]
     """
-    table = {}
+    chaves = list(mapa.pontos.keys())
 
-    pontos=mapa.pontos.keys()
-    perms=permutations(pontos)
     mdist = ([], inf)
-    for p in perms:
-        if table.get(p, -1) != -1:
-            dist = table.get(p)
-        else:
-            dist=calc_route_dist(mapa,p)
-            table[p] = dist
-            table[p[::-1]] = dist
-        if dist<mdist[1]:
-            mdist=(p, dist)
+    for resto in permutations(chaves[1:]):
+        p = (chaves[0],) + resto
+        dist = calc_route_dist(mapa, list(p) + [p[0]])
+        if dist < mdist[1]:
+            mdist = (p, dist)
 
     return mdist

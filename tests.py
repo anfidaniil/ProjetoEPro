@@ -1,4 +1,4 @@
-from math import inf
+from math import inf, isclose
 from typing import List, Tuple
 
 from feromona import Feromona
@@ -59,8 +59,8 @@ def comparar_resultados(mapa: Mapa):
     formigas, feromona = iniciacao(
         mapa = mapa,
         numero_formigas=len(mapa.pontos.keys()),
-        qfer= 100,
-        evap = 1
+        qfer= 1,
+        evap = 0.5
     )
     simRes = sim(
         formigas=formigas,
@@ -133,7 +133,7 @@ def getMinTempToOptimal(mapa: Mapa, optimalDist: float|int, maxTemp: int, step:i
             temp=step
         )
 
-        if (res - optimalDist) == 0:
+        if isclose(res, optimalDist):
             return t
         t += step
 
@@ -262,5 +262,5 @@ no ant is set on the optimal starting point.
 #                               maxTemp=15000,
 #                               step = 50,
 #                               epochs=25)
-
+#
 

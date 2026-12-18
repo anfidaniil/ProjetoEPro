@@ -37,9 +37,11 @@ class Mapa:
         :param p: Ponto
         :return: None
         """
-        if p in self.pontos:
-            print(f"Point  {(p.x, p.y)} already exists")
-            return
+        for q in self.pontos.values():
+            if (q.x, q.y) == (p.x, p.y):
+                print(f"Point {(p.x, p.y)} already exists")
+                return
+
         self.pontos[self.last_id] = p
         self.last_id += 1
 

@@ -11,10 +11,8 @@ N = [(1, 1), (1, 2), (5,8), (9,3)]
 
 def create_map_from_points(n: List[Tuple[int, int]]) -> Mapa:
     res = []
-
     for x,y in n:
         res.append(Ponto(x, y))
-
     return Mapa(res)
 
 def sim(formigas: List[Formiga], mapa: Mapa, feromona: Feromona, temp: int):
@@ -33,6 +31,4 @@ def sim(formigas: List[Formiga], mapa: Mapa, feromona: Feromona, temp: int):
 def iniciacao(mapa: Mapa, numero_formigas: int, qfer: float|int, evap: float|int) -> Tuple[List[Formiga], Feromona]:
     feromona = Feromona(mapa, qfer, evap)
     formigas = [Formiga(i, mapa, feromona) for i in range(numero_formigas)]
-
     return formigas, feromona
-
