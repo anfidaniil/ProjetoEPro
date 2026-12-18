@@ -19,14 +19,14 @@ class Feromona:
     QFer: float, int
         Quantity of pheromone at the start of the simulation to be deposited at every route.
 
-    evap: float
+    perc: float
         Max rate of evaporation per time. Should be in the range of [0, 1] in order to be useful.
     """
 
-    def __init__(self, mapa: Mapa, qfer: float|int, evap: float|int):
+    def __init__(self, mapa: Mapa, qfer: float|int, perc: float|int):
         self.visited_routes = {}
         self.QFer = qfer
-        self.evap = evap
+        self.perc = perc
         for primeiroponto in list(mapa.pontos.keys()):
             for segundoponto in range(primeiroponto, len(mapa.pontos)):
                 self.visited_routes[(primeiroponto, segundoponto)] = self.QFer
@@ -42,7 +42,7 @@ class Feromona:
 
     def evaporacao(self):
         for k in self.visited_routes.keys():
-            self.visited_routes[k] *= 1 - random.uniform(0, self.evap)
+            self.visited_routes[k] *= 1 - random.uniform(0, self.perc)
 
     def calc_feromona_depositada(self, formiga, p1, p2):
         if formiga.mode == Mode.VOLTA:
