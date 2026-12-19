@@ -352,6 +352,40 @@ def gen_cadences_dependence_graph(mapa: Mapa, cadencias: List[int], maxTemp: int
     print(e - s)
 
 
+def gFerInit_dependence_test(mapa:Mapa, optimalDist: float|int, qfers:List[int|float], maxTemp:int = 10000, step: int = 25, epochs:int = 50):
+    res = []
+
+    for qfer in qfers:
+        t = 0
+        for epoch in range(epochs):
+            mapa.shortest_route = (None, inf)
+            t += getMinTempToOptimal(mapa=mapa,
+                                     optimalDist=optimalDist,
+                                     maxTemp=maxTemp,
+                                     step=step,
+                                     qfer=qfer
+                                     )
+        t /= epochs
+        res.append(t)
+
+    return res, qfers
+
+
+def gen_qFerInit_dependence_graph(mapa: Mapa, qfers: List[int|float], maxTemp: int = 10000, step: int = 25,
+                              epochs: int = 50):
+    s = datetime.now()
+    optimalDist = forca_bruta(mapa)[1]
+    temps, betas = gFerInit_dependence_test(mapa=mapa, optimalDist=optimalDist, maxTemp=maxTemp, step=step,
+                                        epochs=epochs, qfers=qfers)
+
+    pyplot.title("Time Taken / QFer Init")
+    pyplot.plot(betas, temps, "bo")
+    pyplot.show()
+    e = datetime.now()
+
+    print(e - s)
+
+
 """
 print_comparison_result()
 A couple of simulations done:
@@ -441,5 +475,8 @@ no ant is set on the optimal starting point.
 # gen_perc_dependence_graph(mapa = mapa10,
 #                           percs=[0.1*x for x in range(10)])
 
-gen_cadences_dependence_graph(mapa = mapa10,
-                          cadencias=[x for x in range(1, 10)])
+# gen_cadences_dependence_graph(mapa = mapa10,
+#                           cadencias=[x for x in range(1, 10)])
+
+gen_qFerInit_dependence_graph(mapa = mapa10,
+                          qfers=[x*0.1 for x in range(1, 10)])
