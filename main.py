@@ -42,7 +42,7 @@ class Simulacao:
         self.cap = CAP()
         for f in formigas:
             self.cap.adicionar(Evento(random.expovariate(1 / mov), "movimento", f))
-            self.cap.adicionar(Evento(random.expovariate(1 / evap), "evaporacao"))
+        self.cap.adicionar(Evento(random.expovariate(1 / evap), "evaporacao"))
 
     def avancar(self, duracao: float):
         fim = self.tempo + duracao
@@ -56,8 +56,8 @@ class Simulacao:
                 self.feromona.evaporacao()
                 self.cap.adicionar(Evento(e.tempo + random.expovariate(1 / self.evap),
                 "evaporacao"))
-                self.tempo = fim
 
+            self.tempo = fim
         return self.mapa.melhor_percurso()
 
 def sim(formigas: List[Formiga], mapa: Mapa, feromona: Feromona, temp: float, mov: float, evap:
