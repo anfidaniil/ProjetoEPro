@@ -3,7 +3,7 @@ from typing import List, Tuple
 
 from feromona import Feromona
 from formigas import Formiga
-from main import sim, iniciacao
+from main import sim, iniciacao, Simulacao
 from mapa import Mapa
 from ponto import Ponto
 from random import random
@@ -20,34 +20,55 @@ def gerar_mapa(n):
         pontos = pontos + [p]
     return Mapa(pontos)
 
-def test_time_dependance(mapa:Mapa, maxTemp: int, step: int) -> List[float|int]:
+def test_time_dependance(
+        mapa: Mapa, maxTemp: int,
+        step: int,
+        mov: float = 5,
+        evap: float = 10,
+        qfer: float = 1,
+        perc: float = 0.25,
+        alpha: float = 1,
+        beta: float = 1
+):
     simResults = []
-
     formigas, feromona = iniciacao(
         mapa=mapa,
-        numero_formigas=len(mapa.pontos.keys()),
-        qfer=1,
-        perc=0.5
+        numero_formigas=len(mapa.chaves()),
+        qfer=qfer,
+        perc=perc,
+        alpha=alpha,
+        beta=beta
     )
-
+    simulacao = Simulacao(formigas, mapa, feromona, mov, evap)
     t = step
     while t <= maxTemp:
-        simResults.append(
-            (
-                t,
-                sim(
-                    formigas=formigas,
-                    mapa=mapa,
-                    feromona=feromona,
-                    temp=step,
-                    mov = 1,
-                    evap = 1
-                )
-            )
-        )
+        simResults.append((t, simulacao.avancar(step)))
         t += step
-
     return simResults
+
+def getMinTempToOptimal(
+        mapa: Mapa,
+        optimalDist: float,
+        maxTemp: int = 10000,
+        step: int = 25,
+        colonySize: int = 25,
+        mov: float = 5,
+        evap: float = 10,
+        qfer: float = 1,
+        perc: float = 0.1,
+        alpha: float = 1,
+        beta: float = 1
+):
+    formigas, feromona = iniciacao(mapa=mapa, numero_formigas=colonySize, qfer=qfer,
+    perc=perc, alpha=alpha, beta=beta)
+    simulacao = Simulacao(formigas, mapa, feromona, mov, evap)
+    t = step
+    while t <= maxTemp:
+        path, res = simulacao.avancar(step)
+        if isclose(res, optimalDist):
+            return t
+        t += step
+    return maxTemp
 
 def comparar_resultados(mapa: Mapa):
     sFB = datetime.now()
@@ -62,7 +83,7 @@ def comparar_resultados(mapa: Mapa):
         mapa = mapa,
         numero_formigas=len(mapa.pontos.keys()),
         qfer= 1,
-        perc = 0.5,
+        perc = 0.1,
         alpha= 1,
         beta = 1
     )
@@ -121,46 +142,6 @@ def timeDependanceTest(mapa: Mapa, optimalDist: float|int, maxTemp: int, step:in
         timeSeries.append(r[0])
 
     return tdrData, timeSeries
-
-def getMinTempToOptimal(
-        mapa: Mapa,
-        optimalDist: float|int,
-        maxTemp: int = 10000,
-        step:int = 25,
-        colonySize: int = 25,
-        mov: int = 1,
-        evap: int = 1,
-        qfer:int|float = 1,
-        perc:int|float = 0.5,
-        alpha:int|float = 1,
-        beta: int|float = 1
-
-):
-    formigas, feromona = iniciacao(
-        mapa=mapa,
-        numero_formigas=colonySize,
-        qfer=qfer,
-        perc=perc,
-        alpha=alpha,
-        beta = beta
-    )
-
-    t = step
-    while t <= maxTemp:
-        path, res = sim(
-            formigas=formigas,
-            mapa=mapa,
-            feromona=feromona,
-            temp=step,
-            mov = mov,
-            evap = evap
-        )
-
-        if isclose(res, optimalDist):
-            return t
-        t += step
-
-    return t
 
 def populationDependanceTest(mapa: Mapa, optimalDist: float|int, maxTemp: int, step:int, colonies: List[int], epochs: int = 10):
     res = []
@@ -338,7 +319,7 @@ def cadencia_dependence_test(mapa:Mapa, optimalDist: float|int, cadences:List[in
 
 
 def gen_cadences_dependence_graph(mapa: Mapa, cadencias: List[int], maxTemp: int = 10000, step: int = 25,
-                              epochs: int = 100):
+                              epochs: int = 50):
     s = datetime.now()
     optimalDist = forca_bruta(mapa)[1]
     temps, betas = cadencia_dependence_test(mapa=mapa, optimalDist=optimalDist, maxTemp=maxTemp, step=step,
@@ -443,40 +424,45 @@ For mapa5: finds by epoch 550 +- 100
 For mapa7: finds by epoch 2000 +- 500
 For mapa10: finds by epoch 10000 +- 5000
 """
-# gen_TimeDependanceGraph(mapa = mapa10,
-#                         maxTemp = 15000,
-#                         step = 25,
-#                         numColonies=30)
-
 """
 gen_PopulationDependanceGraph()
-
-For the map10 takes around 1 minute to run
-
 As expected, the average time drops with the increase in colony size, since two variables can be looked as one.
 it is approximately the same as for one ant to run during time = Temp*NumAnts
 
 The number of ants should in theory be at least the same as the number of points of the map, to eliminate situations when 
 no ant is set on the optimal starting point.
-"""
-# gen_PopulationDependanceGraph(mapa = mapa7,
+# """
+
+#gen_TimeDependanceGraph(mapa = mapa10,
+#                         maxTemp = 15000,
+#                         step = 25,
+#                         numColonies=30)
+"""0:00:51.487429"""
+
+# gen_PopulationDependanceGraph(mapa = mapa10,
 #                               colonies=[1, 5, 10, 15, 20, 25],
 #                               maxTemp=15000,
 #                               step = 50,
 #                               epochs=25)
-#
+"""0:00:46.271954"""
 #
 # gen_alpha_dependance_graph(mapa = mapa10,
 #                            alphas = [x*0.1 for x in range(20)])
-
+"""0:03:58.383903"""
+#
 # gen_beta_dependance_graph(mapa = mapa10,
 #                            betas = [x*0.1 for x in range(20)])
-
+"""0:04:38.152799"""
+#
 # gen_perc_dependence_graph(mapa = mapa10,
-#                           percs=[0.1*x for x in range(10)])
-
+#                           percs=[0.1*x for x in range(9)])
+"""0:02:39.527219"""
+#
 # gen_cadences_dependence_graph(mapa = mapa10,
 #                           cadencias=[x for x in range(1, 10)])
 #
+"""0:09:45.036715 when epochs = 100"""
+#
 # gen_qFerInit_dependence_graph(mapa = mapa10,
 #                           qfers=[x*0.1 for x in range(1, 10)])
+"""0:01:01.278594"""
