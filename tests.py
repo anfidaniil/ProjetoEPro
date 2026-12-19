@@ -247,6 +247,76 @@ def gen_alpha_dependance_graph(mapa:Mapa, alphas: List[int|float], maxTemp:int =
 
     print(e - s)
 
+
+def beta_dependance_test(mapa: Mapa,
+                          optimalDist: float|int,
+                          maxTemp:int,
+                          step: int,
+                          betas: List[int|float],
+                          epochs: int
+                          ):
+    res = []
+
+    for b in betas:
+        t = 0
+        for epoch in range(epochs):
+            mapa.shortest_route = (None, inf)
+            t += getMinTempToOptimal(mapa=mapa,
+                                     optimalDist=optimalDist,
+                                     maxTemp=maxTemp,
+                                     step=step,
+                                     beta = b
+                                     )
+        t /= epochs
+        res.append(t)
+
+    return res, betas
+
+def gen_beta_dependance_graph(mapa:Mapa, betas: List[int|float], maxTemp:int = 10000, step: int = 25, epochs:int = 50):
+    s = datetime.now()
+    optimalDist = forca_bruta(mapa)[1]
+    temps, betas = beta_dependance_test(mapa=mapa, optimalDist=optimalDist, maxTemp=maxTemp, step=step,
+                                               epochs=epochs, betas = betas)
+
+    pyplot.title("Time Taken / Beta")
+    pyplot.plot(betas, temps, "bo")
+    pyplot.show()
+    e = datetime.now()
+
+    print(e - s)
+
+
+def perc_dependence_test(mapa:Mapa, optimalDist: float|int, percs:List[float|int], maxTemp:int = 10000, step: int = 25, epochs:int = 50):
+    res = []
+
+    for p in percs:
+        t = 0
+        for epoch in range(epochs):
+            mapa.shortest_route = (None, inf)
+            t += getMinTempToOptimal(mapa=mapa,
+                                     optimalDist=optimalDist,
+                                     maxTemp=maxTemp,
+                                     step=step,
+                                     perc = p
+                                     )
+        t /= epochs
+        res.append(t)
+
+    return res, percs
+
+def gen_perc_dependence_graph(mapa:Mapa, percs:List[float|int], maxTemp:int = 10000, step: int = 25, epochs:int = 50):
+    s = datetime.now()
+    optimalDist = forca_bruta(mapa)[1]
+    temps, betas = perc_dependence_test(mapa=mapa, optimalDist=optimalDist, maxTemp=maxTemp, step=step,
+                                               epochs=epochs, percs=percs)
+
+    pyplot.title("Time Taken / Perc")
+    pyplot.plot(betas, temps, "bo")
+    pyplot.show()
+    e = datetime.now()
+
+    print(e - s)
+
 """
 print_comparison_result()
 A couple of simulations done:
@@ -279,11 +349,11 @@ Resultado da simulação:
 0:00:00.451858
 
 Resultado correto: 
-((0, 9, 2, 3, 8, 5, 4, 7, 1, 6), 25.1613686727)
-0:00:10.862573
+((0, 2, 1, 9, 4, 8, 5, 7, 3, 6), 25.9911199037)
+0:00:01.765459
 Resultado da simulação: 
-([0, 9, 2, 3, 8, 5, 4, 7, 1, 6], 25.1613686727)
-0:00:00.366047
+([7, 3, 6, 0, 2, 1, 9, 4, 8, 5], 25.9911199037)
+0:00:00.452368
 
 
 The common occurence in those simmulations is their time efficiency. 
@@ -327,5 +397,11 @@ no ant is set on the optimal starting point.
 #                               epochs=25)
 #
 #
-gen_alpha_dependance_graph(mapa = mapa10,
-                           alphas = [x*0.1 for x in range(20)])
+# gen_alpha_dependance_graph(mapa = mapa10,
+#                            alphas = [x*0.1 for x in range(20)])
+
+# gen_beta_dependance_graph(mapa = mapa10,
+#                            betas = [x*0.1 for x in range(20)])
+
+gen_perc_dependence_graph(mapa = mapa10,
+                          percs=[0.1*x for x in range(10)])
