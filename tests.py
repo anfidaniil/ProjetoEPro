@@ -477,6 +477,6 @@ no ant is set on the optimal starting point.
 
 # gen_cadences_dependence_graph(mapa = mapa10,
 #                           cadencias=[x for x in range(1, 10)])
-
-gen_qFerInit_dependence_graph(mapa = mapa10,
-                          qfers=[x*0.1 for x in range(1, 10)])
+#
+# gen_qFerInit_dependence_graph(mapa = mapa10,
+#                           qfers=[x*0.1 for x in range(1, 10)])
