@@ -317,6 +317,41 @@ def gen_perc_dependence_graph(mapa:Mapa, percs:List[float|int], maxTemp:int = 10
 
     print(e - s)
 
+
+def cadencia_dependence_test(mapa:Mapa, optimalDist: float|int, cadences:List[int], maxTemp:int = 10000, step: int = 25, epochs:int = 50):
+    res = []
+
+    for c in cadences:
+        t = 0
+        for epoch in range(epochs):
+            mapa.shortest_route = (None, inf)
+            t += getMinTempToOptimal(mapa=mapa,
+                                     optimalDist=optimalDist,
+                                     maxTemp=maxTemp,
+                                     step=step,
+                                     evap = c
+                                     )
+        t /= epochs
+        res.append(t)
+
+    return res, cadences
+
+
+def gen_cadences_dependence_graph(mapa: Mapa, cadencias: List[int], maxTemp: int = 10000, step: int = 25,
+                              epochs: int = 100):
+    s = datetime.now()
+    optimalDist = forca_bruta(mapa)[1]
+    temps, betas = cadencia_dependence_test(mapa=mapa, optimalDist=optimalDist, maxTemp=maxTemp, step=step,
+                                        epochs=epochs, cadences = cadencias)
+
+    pyplot.title("Time Taken / (Evap/Mov)")
+    pyplot.plot(betas, temps, "bo")
+    pyplot.show()
+    e = datetime.now()
+
+    print(e - s)
+
+
 """
 print_comparison_result()
 A couple of simulations done:
@@ -403,5 +438,8 @@ no ant is set on the optimal starting point.
 # gen_beta_dependance_graph(mapa = mapa10,
 #                            betas = [x*0.1 for x in range(20)])
 
-gen_perc_dependence_graph(mapa = mapa10,
-                          percs=[0.1*x for x in range(10)])
+# gen_perc_dependence_graph(mapa = mapa10,
+#                           percs=[0.1*x for x in range(10)])
+
+gen_cadences_dependence_graph(mapa = mapa10,
+                          cadencias=[x for x in range(1, 10)])
