@@ -26,7 +26,7 @@ def test_time_dependance(mapa:Mapa, maxTemp: int, step: int) -> List[float|int]:
     formigas, feromona = iniciacao(
         mapa=mapa,
         numero_formigas=len(mapa.pontos.keys()),
-        qfer=100,
+        qfer=1,
         perc=0.5
     )
 
@@ -40,8 +40,8 @@ def test_time_dependance(mapa:Mapa, maxTemp: int, step: int) -> List[float|int]:
                     mapa=mapa,
                     feromona=feromona,
                     temp=step,
-                    mov = 10,
-                    evap = 20
+                    mov = 1,
+                    evap = 1
                 )
             )
         )
@@ -71,8 +71,8 @@ def comparar_resultados(mapa: Mapa):
         mapa = mapa,
         feromona = feromona,
         temp = 10000,
-        mov = 10,
-        evap = 20
+        mov = 1,
+        evap = 1
     )
 
     eSim = datetime.now()
@@ -122,12 +122,27 @@ def timeDependanceTest(mapa: Mapa, optimalDist: float|int, maxTemp: int, step:in
 
     return tdrData, timeSeries
 
-def getMinTempToOptimal(mapa: Mapa, optimalDist: float|int, maxTemp: int, step:int, colonySize: int):
+def getMinTempToOptimal(
+        mapa: Mapa,
+        optimalDist: float|int,
+        maxTemp: int = 10000,
+        step:int = 25,
+        colonySize: int = 25,
+        mov: int = 1,
+        evap: int = 1,
+        qfer:int|float = 1,
+        perc:int|float = 0.5,
+        alpha:int|float = 1,
+        beta: int|float = 1
+
+):
     formigas, feromona = iniciacao(
         mapa=mapa,
         numero_formigas=colonySize,
-        qfer=100,
-        evap=1
+        qfer=qfer,
+        perc=perc,
+        alpha=alpha,
+        beta = beta
     )
 
     t = step
@@ -136,7 +151,9 @@ def getMinTempToOptimal(mapa: Mapa, optimalDist: float|int, maxTemp: int, step:i
             formigas=formigas,
             mapa=mapa,
             feromona=feromona,
-            temp=step
+            temp=step,
+            mov = mov,
+            evap = evap
         )
 
         if isclose(res, optimalDist):
@@ -192,42 +209,220 @@ mapa7 = gerar_mapa(7)
 mapa10 = gerar_mapa(10)
 mapa13 = gerar_mapa(13)
 
+
+def alpha_dependance_test(mapa: Mapa,
+                          optimalDist: float|int,
+                          maxTemp:int,
+                          step: int,
+                          alphas: List[int|float],
+                          epochs: int
+                          ):
+    res = []
+
+    for a in alphas:
+        t = 0
+        for epoch in range(epochs):
+            mapa.shortest_route = (None, inf)
+            t += getMinTempToOptimal(mapa=mapa,
+                                     optimalDist=optimalDist,
+                                     maxTemp=maxTemp,
+                                     step=step,
+                                     alpha = a
+                                     )
+        t /= epochs
+        res.append(t)
+
+    return res, alphas
+
+def gen_alpha_dependance_graph(mapa:Mapa, alphas: List[int|float], maxTemp:int = 10000, step: int = 25, epochs:int = 50):
+    s = datetime.now()
+    optimalDist = forca_bruta(mapa)[1]
+    temps, alphas = alpha_dependance_test(mapa=mapa, optimalDist=optimalDist, maxTemp=maxTemp, step=step,
+                                               epochs=epochs, alphas = alphas)
+
+    pyplot.title("Time Taken / Alpha")
+    pyplot.plot(alphas, temps, "ro")
+    pyplot.show()
+    e = datetime.now()
+
+    print(e - s)
+
+
+def beta_dependance_test(mapa: Mapa,
+                          optimalDist: float|int,
+                          maxTemp:int,
+                          step: int,
+                          betas: List[int|float],
+                          epochs: int
+                          ):
+    res = []
+
+    for b in betas:
+        t = 0
+        for epoch in range(epochs):
+            mapa.shortest_route = (None, inf)
+            t += getMinTempToOptimal(mapa=mapa,
+                                     optimalDist=optimalDist,
+                                     maxTemp=maxTemp,
+                                     step=step,
+                                     beta = b
+                                     )
+        t /= epochs
+        res.append(t)
+
+    return res, betas
+
+def gen_beta_dependance_graph(mapa:Mapa, betas: List[int|float], maxTemp:int = 10000, step: int = 25, epochs:int = 50):
+    s = datetime.now()
+    optimalDist = forca_bruta(mapa)[1]
+    temps, betas = beta_dependance_test(mapa=mapa, optimalDist=optimalDist, maxTemp=maxTemp, step=step,
+                                               epochs=epochs, betas = betas)
+
+    pyplot.title("Time Taken / Beta")
+    pyplot.plot(betas, temps, "bo")
+    pyplot.show()
+    e = datetime.now()
+
+    print(e - s)
+
+
+def perc_dependence_test(mapa:Mapa, optimalDist: float|int, percs:List[float|int], maxTemp:int = 10000, step: int = 25, epochs:int = 50):
+    res = []
+
+    for p in percs:
+        t = 0
+        for epoch in range(epochs):
+            mapa.shortest_route = (None, inf)
+            t += getMinTempToOptimal(mapa=mapa,
+                                     optimalDist=optimalDist,
+                                     maxTemp=maxTemp,
+                                     step=step,
+                                     perc = p
+                                     )
+        t /= epochs
+        res.append(t)
+
+    return res, percs
+
+def gen_perc_dependence_graph(mapa:Mapa, percs:List[float|int], maxTemp:int = 10000, step: int = 25, epochs:int = 50):
+    s = datetime.now()
+    optimalDist = forca_bruta(mapa)[1]
+    temps, betas = perc_dependence_test(mapa=mapa, optimalDist=optimalDist, maxTemp=maxTemp, step=step,
+                                               epochs=epochs, percs=percs)
+
+    pyplot.title("Time Taken / Perc")
+    pyplot.plot(betas, temps, "bo")
+    pyplot.show()
+    e = datetime.now()
+
+    print(e - s)
+
+
+def cadencia_dependence_test(mapa:Mapa, optimalDist: float|int, cadences:List[int], maxTemp:int = 10000, step: int = 25, epochs:int = 50):
+    res = []
+
+    for c in cadences:
+        t = 0
+        for epoch in range(epochs):
+            mapa.shortest_route = (None, inf)
+            t += getMinTempToOptimal(mapa=mapa,
+                                     optimalDist=optimalDist,
+                                     maxTemp=maxTemp,
+                                     step=step,
+                                     evap = c
+                                     )
+        t /= epochs
+        res.append(t)
+
+    return res, cadences
+
+
+def gen_cadences_dependence_graph(mapa: Mapa, cadencias: List[int], maxTemp: int = 10000, step: int = 25,
+                              epochs: int = 100):
+    s = datetime.now()
+    optimalDist = forca_bruta(mapa)[1]
+    temps, betas = cadencia_dependence_test(mapa=mapa, optimalDist=optimalDist, maxTemp=maxTemp, step=step,
+                                        epochs=epochs, cadences = cadencias)
+
+    pyplot.title("Time Taken / (Evap/Mov)")
+    pyplot.plot(betas, temps, "bo")
+    pyplot.show()
+    e = datetime.now()
+
+    print(e - s)
+
+
+def gFerInit_dependence_test(mapa:Mapa, optimalDist: float|int, qfers:List[int|float], maxTemp:int = 10000, step: int = 25, epochs:int = 50):
+    res = []
+
+    for qfer in qfers:
+        t = 0
+        for epoch in range(epochs):
+            mapa.shortest_route = (None, inf)
+            t += getMinTempToOptimal(mapa=mapa,
+                                     optimalDist=optimalDist,
+                                     maxTemp=maxTemp,
+                                     step=step,
+                                     qfer=qfer
+                                     )
+        t /= epochs
+        res.append(t)
+
+    return res, qfers
+
+
+def gen_qFerInit_dependence_graph(mapa: Mapa, qfers: List[int|float], maxTemp: int = 10000, step: int = 25,
+                              epochs: int = 50):
+    s = datetime.now()
+    optimalDist = forca_bruta(mapa)[1]
+    temps, betas = gFerInit_dependence_test(mapa=mapa, optimalDist=optimalDist, maxTemp=maxTemp, step=step,
+                                        epochs=epochs, qfers=qfers)
+
+    pyplot.title("Time Taken / QFer Init")
+    pyplot.plot(betas, temps, "bo")
+    pyplot.show()
+    e = datetime.now()
+
+    print(e - s)
+
+
 """
 print_comparison_result()
 A couple of simulations done:
 
 mapa10, qFer = 100, numFormigas = 20, temp = 1000:
 Resultado correto: 
-((3, 9, 0, 6, 7, 1, 5, 2, 8, 4), 25.585914093699998)
-0:00:10.839413
+((0, 5, 4, 6, 8, 2, 3, 7, 1, 9), 26.734710601499998)
+0:00:01.854691
 Resultado da simulação: 
-([4, 8, 2, 5, 1, 7, 6, 0, 9, 3], 25.5859140937)
-0:00:00.038095
+([3, 2, 8, 6, 4, 5, 0, 9, 1, 7], 26.734710601499998)
+0:00:00.045839
+
 
 Resultado correto: 
-((1, 2, 4, 7, 3, 8, 0, 9, 5, 6), 20.152977614900003)
-0:00:10.999650
+((0, 4, 2, 9, 3, 1, 8, 5, 6, 7), 24.4256393644)
+0:00:01.854036
 Resultado da simulação: 
-([8, 1, 2, 4, 7, 3, 0, 9, 5, 6], 23.288671698500004)
-0:00:00.036278
+([3, 9, 4, 0, 2, 7, 6, 5, 8, 1], 24.6588927672)
+0:00:00.044353
+
 In this simulation, the temp was insufficient to find the correct result, but even then, 
 the calculation of this path only took 0.04s while the brute force solution took 11s
 
 temp = 10000:
 
-Resultado correto: 
-((6, 5, 2, 1, 9, 4, 8, 3, 0, 7), 25.332097683799997)
-0:00:10.671940
+((0, 8, 2, 9, 3, 5, 1, 4, 7, 6), 30.1257309947)
+0:00:01.772829
 Resultado da simulação: 
-([7, 0, 3, 8, 4, 9, 1, 2, 5, 6], 25.3320976838)
-0:00:00.363598
+([7, 4, 1, 5, 3, 9, 2, 8, 0, 6], 30.125730994699996)
+0:00:00.451858
 
 Resultado correto: 
-((0, 9, 2, 3, 8, 5, 4, 7, 1, 6), 25.1613686727)
-0:00:10.862573
+((0, 2, 1, 9, 4, 8, 5, 7, 3, 6), 25.9911199037)
+0:00:01.765459
 Resultado da simulação: 
-([0, 9, 2, 3, 8, 5, 4, 7, 1, 6], 25.1613686727)
-0:00:00.366047
+([7, 3, 6, 0, 2, 1, 9, 4, 8, 5], 25.9911199037)
+0:00:00.452368
 
 
 The common occurence in those simmulations is their time efficiency. 
@@ -237,7 +432,7 @@ print_comparison_result(mapa10)
 mapa10.shortest_route = (None, inf)
 """
 gen_TimeDependanceGraph()
-takes 8 minutes to run for mapa10, numColonies = 10, maxTemp = 5000, step = 25
+takes 40 seconds to run for mapa10, numColonies = 30, maxTemp = 15000, step = 25
 
 Averages out the result among numColonies different colonies
 
@@ -248,15 +443,15 @@ For mapa5: finds by epoch 550 +- 100
 For mapa7: finds by epoch 2000 +- 500
 For mapa10: finds by epoch 10000 +- 5000
 """
-gen_TimeDependanceGraph(mapa = mapa10,
-                        maxTemp = 15000,
-                        step = 50,
-                        numColonies=10)
+# gen_TimeDependanceGraph(mapa = mapa10,
+#                         maxTemp = 15000,
+#                         step = 25,
+#                         numColonies=30)
 
 """
 gen_PopulationDependanceGraph()
 
-Quite a fast function, for the map10 takes around 2 minutes to run
+For the map10 takes around 1 minute to run
 
 As expected, the average time drops with the increase in colony size, since two variables can be looked as one.
 it is approximately the same as for one ant to run during time = Temp*NumAnts
@@ -264,10 +459,24 @@ it is approximately the same as for one ant to run during time = Temp*NumAnts
 The number of ants should in theory be at least the same as the number of points of the map, to eliminate situations when 
 no ant is set on the optimal starting point.
 """
-# gen_PopulationDependanceGraph(mapa = mapa10,
+# gen_PopulationDependanceGraph(mapa = mapa7,
 #                               colonies=[1, 5, 10, 15, 20, 25],
 #                               maxTemp=15000,
 #                               step = 50,
 #                               epochs=25)
 #
+#
+# gen_alpha_dependance_graph(mapa = mapa10,
+#                            alphas = [x*0.1 for x in range(20)])
 
+# gen_beta_dependance_graph(mapa = mapa10,
+#                            betas = [x*0.1 for x in range(20)])
+
+# gen_perc_dependence_graph(mapa = mapa10,
+#                           percs=[0.1*x for x in range(10)])
+
+# gen_cadences_dependence_graph(mapa = mapa10,
+#                           cadencias=[x for x in range(1, 10)])
+#
+# gen_qFerInit_dependence_graph(mapa = mapa10,
+#                           qfers=[x*0.1 for x in range(1, 10)])
